@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR-T clinical trial landscape</title>
+<meta name="description" content="Interactive, weekly-updated landscape of active CAR-T clinical trials by target antigen, indication, phase, platform and sponsor.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>CAR-T clinical trial landscape</h1>
+    <p class="lede">Interventional CAR-T trials on ClinicalTrials.gov that are recruiting, not yet recruiting, active or enrolling by invitation. Click any bar, or use the filters, to narrow the whole page. The filters are saved in the link, so you can share a filtered view.</p>
+    <p class="updated" id="updated">Loading data…</p>
+  </header>
+
+  <p class="take" id="takeaway"></p>
+
+  <div class="filters" id="filters">
+    <label>Target antigen<select data-f="antigen" data-all="All antigens"></select></label>
+    <label>Indication area<select data-f="area" data-all="All areas"></select></label>
+    <label>Phase<select data-f="phase" data-all="All phases"></select></label>
+    <label>Platform<select data-f="platform" data-all="All platforms"></select></label>
+    <label>Cell type<select data-f="cell_type" data-all="All cell types"></select></label>
+    <label>Sponsor type<select data-f="sponsor_type" data-all="All sponsors"></select></label>
+    <label>Status<select data-f="status" data-all="All statuses"></select></label>
+    <label>Country<select data-f="country" data-all="All countries"></select></label>
+    <label>Search<input type="search" id="q" placeholder="Title, sponsor, product, NCT ID"></label>
+    <label class="check"><input type="checkbox" id="support"> Include supportive trials</label>
+    <button id="reset" type="button">Reset</button>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><p class="kpi-label">Matching trials</p><p class="kpi-val" id="k-trials">—</p><p class="kpi-sub">of <span id="k-all">—</span> active CAR product trials</p></div>
+    <div class="card"><p class="kpi-label">Recruiting now</p><p class="kpi-val" id="k-rec">—</p><p class="kpi-sub">open to enrollment</p></div>
+    <div class="card"><p class="kpi-label">Distinct target antigens</p><p class="kpi-val" id="k-ag">—</p><p class="kpi-sub">named in titles or products</p></div>
+    <div class="card"><p class="kpi-label">Sponsors</p><p class="kpi-val" id="k-sp">—</p><p class="kpi-sub"><span id="k-ind">—</span> of trials industry-sponsored</p></div>
+    <div class="card"><p class="kpi-label">Allogeneic or in vivo</p><p class="kpi-val" id="k-off">—</p><p class="kpi-sub">share of matching trials</p></div>
+    <div class="card"><p class="kpi-label">Planned enrollment</p><p class="kpi-val" id="k-enr">—</p><p class="kpi-sub">participants across matching trials</p></div>
+  </div>
+
+  <div class="grid">
+    <section class="card"><h2>Target antigen</h2><p class="sub">Top 20. A trial with several targets counts under each.</p><div class="chart" id="ch-antigen" aria-label="Trials by target antigen"></div></section>
+    <section class="card"><h2>Indication area</h2><p class="sub">Primary disease area from the trial's conditions and title.</p><div class="chart" id="ch-area" aria-label="Trials by indication area"></div></section>
+    <section class="card"><h2>Phase</h2><p class="sub">As registered on ClinicalTrials.gov.</p><div class="chart" id="ch-phase" aria-label="Trials by phase"></div></section>
+    <section class="card"><h2>Recruitment status</h2><p class="sub">Every trial here is still open or ongoing.</p><div class="chart" id="ch-status" aria-label="Trials by status"></div></section>
+    <section class="card"><h2>Platform</h2><p class="sub">Autologous unless described as allogeneic, universal, donor or iPSC-derived, or in vivo.</p><div class="chart" id="ch-platform" aria-label="Trials by platform"></div></section>
+    <section class="card"><h2>Cell type</h2><p class="sub">CAR-T unless the product names another effector cell.</p><div class="chart" id="ch-cell" aria-label="Trials by cell type"></div></section>
+    <section class="card"><h2>Sponsor type</h2><p class="sub">Inferred from the lead sponsor's name.</p><div class="chart" id="ch-stype" aria-label="Trials by sponsor type"></div></section>
+    <section class="card"><h2>Start year</h2><p class="sub">Actual or planned start date.</p><div class="chart" id="ch-year" aria-label="Trials by start year"></div></section>
+    <section class="card"><h2>Countries with sites</h2><p class="sub">Top 15. A multinational trial counts under each country.</p><div class="chart" id="ch-country" aria-label="Trials by country"></div></section>
+    <section class="card wide"><h2>Most active sponsors</h2><p class="sub">Top 15 lead sponsors.</p><div class="chart" id="ch-sponsor" aria-label="Trials by sponsor"></div></section>
+  </div>
+
+  <section class="card">
+    <h2>Matching trials</h2>
+    <p class="sub">Newest start date first. Showing <span id="shown">—</span> of <span id="total">—</span>. NCT IDs open the registry record.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>NCT ID</th><th>Title</th><th>Target</th><th>Indication area</th><th>Phase</th><th>Status</th><th>Sponsor</th><th>Platform</th><th>Countries</th><th>Start</th></tr></thead>
+      <tbody id="trial-rows"></tbody>
+    </table></div>
+    <div class="row"><button id="more" type="button" hidden>Show 100 more</button><button id="csv" type="button">Download matching trials (CSV)</button></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><h2>Key papers from PubMed: <span id="topic">CAR-T overall</span></h2><p class="sub">Most relevant clinical trial and review papers since 2021, following the antigen, area or platform you filter on. Titles link to the DOI.</p>
+      <div class="tablewrap"><table><thead><tr><th>Year</th><th>First author</th><th>Title</th><th>Journal</th><th>Type</th></tr></thead><tbody id="paper-rows"></tbody></table></div></section>
+    <section class="card"><h2>New CAR preprints on bioRxiv</h2><p class="sub">Immunology and cancer biology preprints from the 45 days before the last update that mention CAR cells. Not peer reviewed.</p>
+      <div class="tablewrap"><table><thead><tr><th>Posted</th><th>First author</th><th>Title</th><th>Category</th></tr></thead><tbody id="preprint-rows"></tbody></table></div></section>
+  </div>
+
+  <details>
+    <summary>How trials are classified</summary>
+    <ul>
+      <li>Trials come from a ClinicalTrials.gov search for "CAR-T", "CAR T" or "chimeric antigen receptor" among interventional studies that are recruiting, not yet recruiting, active or enrolling by invitation.</li>
+      <li>Target antigen, indication area, platform, cell type and sponsor type are inferred from each trial's title, interventions, conditions and sponsor name with keyword rules, so a few trials will be misfiled. Branded products (for example cilta-cel or axi-cel) are mapped to their antigen.</li>
+      <li>"Supportive" trials match the search but test something other than a CAR product, such as vaccines or toxicity management in CAR-T patients. They are hidden unless you tick the box.</li>
+      <li>Industry versus academic is a guess from the sponsor's name (company suffixes such as Inc, Ltd or Therapeutics).</li>
+      <li>The data is refreshed automatically every Monday from the ClinicalTrials.gov, PubMed (NCBI E-utilities) and bioRxiv public APIs.</li>
+    </ul>
+  </details>
+  <footer>Sources: <a href="https://clinicaltrials.gov/" target="_blank" rel="noopener">ClinicalTrials.gov</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed</a>, <a href="https://www.biorxiv.org/" target="_blank" rel="noopener">bioRxiv</a>.</footer>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
